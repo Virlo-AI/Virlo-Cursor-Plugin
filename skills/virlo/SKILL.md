@@ -52,62 +52,78 @@ at [virlo.ai](https://virlo.ai) during sign-in.
 
 ## Route the question to the right tool
 
-Every tool below comes from the `virlo` MCP server this plugin bundles. If a bare tool name does
-not resolve, qualify it with the server name, as in `virlo:get_emerging_trends`. The server
-decides its own tool list, so read the tools it actually offers rather than assuming one exists
-because it is named here.
+| The user asks | Call |
+|---|---|
+| About their own research, niche or data ("my gym niche", "what did my agent find?", "ads from my data") | `ask_virlo` with their words. It picks their agent and data; it never starts one |
+| "Show me viral videos about X" / "What works in niche X?" / videos that look a certain way ("faceless", "talking head", "UGC") | `find_videos` with `topics` in the user's words, main topic first, and every filter in the one call |
+| "Find creators who post about X" / "dermatologists on TikTok" | `find_creators` (`topics`, `bio_keywords`, follower range) |
+| "What's trending right now?" / news and pop culture | `get_topic_trends`: `view` today, emerging or range; filter with `category` / `exclude_category` (entertainment, memes, sports, fashion_beauty, gaming_tech, lifestyle, politics, news). Pop culture without politics = `exclude_category: ["politics","news"]` |
+| "What format should I copy?" / memes and templates going around | `get_content_trends` (list), with `id` for one trend's 30-day series and examples. Content Trends are formats to make; Topic Trends are subjects to talk about |
+| "What sounds are blowing up?" | `get_trending_sounds`: `view` trending or breakout (rising fastest); `q` searches titles |
+| "Which hashtags are big?" / "How is #x doing?" | `search_hashtags` (list for a date window; with `hashtag`, one tag's numbers) |
+| "Give me hooks that work" | `search_hooks`: `view` search, trending, library or types |
+| "Write me hooks / a script" | Read first with `find_videos` (`for_writing: true`), then `show_hooks` or `show_script` with each one's source video |
+| Fresh data collected on a topic, or a niche kept up to date | `create_research_agent` (one-shot, or `recurring: true` + `cadence`). See below |
+| Results of a research agent | `get_agent_report` first, then `get_agent_data` for videos, creators, sounds, hashtags, hooks and more |
+| Change, pause or delete an agent | `update_agent`, `delete_agent` |
+| "Where's my old research?" / who do I track | `list_my_research` (`kind` agents, lookups or tracked) |
+| "Tell me about @creator" / "Should we work with them?" / "Who is their audience?" | `lookup_creator` (`creators` for up to 25 at once; `include: "videos,outliers"` for analysis) |
+| "Why did this video pop?" | `analyze_video` |
+| A hashtag or sound in depth | `lookup_hashtag`, `lookup_sound` |
+| What people post at one place (venue, beach, stadium) | `lookup_place`; places in an area: `find_places`; a topic filtered by place: `find_videos` with `places` |
+| Run a saved lookup again, or what changed since | the lookup tool with `run_id`; `check_job_status` with `run_id` and `data_type: "compare"` |
+| "Track this creator/video over time" | `track_creator`, `track_video` → `get_tracking_data`; older history: `collect_creator_posts` |
+| One live fact right now: followers, latest posts, a video's counts, comments, transcript, what a search or hashtag shows | `raw_creator`, `raw_creator_videos`, `raw_video`, `raw_comments`, `raw_transcript`, `raw_search`, `raw_hashtag` |
+| Meta ads | `raw_ad_search`, `raw_advertiser_search` (find a brand's page), `raw_advertiser_ads`, `raw_ad` |
+| "How many credits do I have left?" | `get_credit_balance` |
 
-| The user asks | Call | Cost |
-|---|---|---|
-| "What's trending right now?" / "What is everyone talking about?" | Pop culture & News (topics by region): `get_emerging_trends`, `get_trends_digest`; plus `get_trending_videos` | per-call reads |
-| "What format should I copy?" / "What video trend is going around?" | Content Trends (video formats creators are copying right now): `get_content_trends` (list, $0.25), `get_content_trend` (one content trend with all examples, $0.05). Content Trends are formats to make; Pop culture & News (`get_trends_digest`) are subjects to talk about | per-call reads |
-| "What sounds are blowing up?" | `get_breakout_sounds` (early), `get_trending_sounds` (established) | per-call reads |
-| "What works in niche X?" | `suggest_keywords` → `search_keywords` (one-shot research agent) | $0.50 (+$1.00 with Data Intelligence) |
-| "Keep watching niche X" | `suggest_keywords` → `create_niche_monitor` (recurring agent) | $0.50 per run (+$1.00 with Data Intelligence) |
-| "Tell me about @creator" / "Should we work with them?" / "Who is their audience?" | `lookup_creator` (`batch_lookup_creators` for many) | $0.50, up to $1.75 with add-ons |
-| One live fact right now: followers, bio, latest posts, a video's counts, comments, transcript, what a search or hashtag shows | `raw_creator`, `raw_creator_videos`, `raw_video`, `raw_comments`, `raw_transcript`, `raw_search`, `raw_hashtag` | $0.01 per page |
-| "Why did this video pop?" | `analyze_video` | $0.50 |
-| "What about this sound / hashtag?" | `lookup_sound`, `lookup_hashtag`, `get_hashtag_performance` | per-call reads |
-| "Give me hooks that work" | `get_trending_hooks`, `search_hooks`, `get_hook_library` | per-call reads |
-| "Track this creator/video over time" | `track_creator`, `track_video` → `get_tracking_report` | paid |
-| "Where's my old research?" | `list_keyword_searches`, `list_niche_monitors`, `list_satellite_runs`, `list_tracked_items` | free |
+Start with `find_videos` for "what works in X": it reads what Virlo has already analyzed and is
+instant. Offer a research agent only when that comes back thin, or the user wants fresh data or a
+niche kept up to date.
 
-Before you create new paid work, list existing searches and monitors. Re-reading an existing
-result (`get_keyword_search_results`, `get_niche_monitor_data`, `get_satellite_run`) is always
-free. Filter by date, platform, or `min_views` at read time instead of paying to re-run.
+Each data call draws its own card in Claude and ChatGPT. Answer from one call; do not call again
+just to re-sort, page or rank what you already have.
 
-Each tool's description states its price, and instant data reads are billed even when they come back
-empty. MCP results do not show what a call cost, so when the user needs the exact charge, compare
-`get_credit_balance` before and after.
+Re-reading an existing result is free. Filter by date, platform, or views at read time instead of
+paying to re-run.
 
-## Write the intent first
+Each tool's description states its price, and the Usage page in the Virlo dashboard lists every charge.
 
-Never turn a topic straight into keywords. Write one concrete sentence first: goal + content type
-+ exclusions. Example: "Find short-form videos where home cooks show 15-minute weeknight meals,
-excluding restaurant reviews and mukbangs." Pass it to `suggest_keywords`. If `quality.passes` is
-false, sharpen the intent and retry. Then pass the same intent and the suggested keywords to
-`search_keywords` or `create_niche_monitor`. Do not pass `min_views` or `time_period` at creation.
+## Research agents
+
+1. Check `list_my_research` for an agent on the same topic. Reuse it if it fits.
+2. Write one concrete `intent` sentence: goal + niche + content type + exclusions. Example: "Find
+   short-form videos where home cooks show 15-minute weeknight meals, excluding restaurant reviews
+   and mukbangs." Pick 7-12 specific multi-word keywords for that one concept.
+3. Call `create_research_agent` **without** `user_approved`. It returns a proposal. Most people
+   have not heard of a research agent, so explain it in plain words: what it collects, on which
+   platforms, how long it takes, what it costs (and that a recurring agent charges every run).
+4. Only after the user says yes, call it again with `user_approved: true`.
+5. Do not pass `min_views` or `time_range`: collection scope is managed by Virlo. Filter at read time.
+
+Older names (`search_keywords`, `create_niche_monitor`, `suggest_keywords`) still work for saved
+scripts but are no longer listed. Use `create_research_agent`.
 
 ## Async jobs
 
-- Creation tools wait up to about 25 seconds, then return a `job_id` if the job is still running.
+- Paid lookups wait up to about 25 seconds, then return a `job_id` if the job is still running.
 - Research agents usually finish collecting in about 8 minutes (9 in 10 within 20, up to 45 with
   Meta ads), and the AI report lands a few minutes later.
 - Still running is normal. Tell the user it is in progress and roughly when it will be ready, then
-  check again with `check_job_status` or the matching read tool on their next message. Never call it
-  repeatedly in a row.
+  check once with `check_job_status` on their next message. Never call it repeatedly in a row.
 - `finalized: true` is the done signal. `status: "completed"` alone can still have AI analysis
   pending. A null analysis field means "not yet", not "no data".
 - `partial_failure` is usable data: one platform or keyword failed, the rest succeeded.
 
 ## Read results correctly
 
-- **Rank by weighted virality, never raw views:** `ln(views / followers) × ln(followers)`.
-  ≥ 35 exceptional, 25-35 very strong, 18-25 strong, 10-18 promising.
+- **Rank by Virality Score, never raw views.** It is weighted virality,
+  `ln(views / followers) × ln(followers)`: ≥ 35 exceptional, 25-35 very strong, 18-25 strong,
+  10-18 promising. A breakout from a small account beats a big account's baseline.
 - Never compare raw views across platforms. A TikTok view and a YouTube Shorts view are not the
   same unit.
-- Prefer `order_by=weighted_score`, `rising`, or `growth` where a tool offers it. Raw view sorts
-  over-favor accounts that are already big.
+- Prefer `sort: most_viral`, `rising`, or `order_by: weighted_score` / `rising` / `growth` where a
+  tool offers it. Raw view sorts over-favor accounts that are already big.
 - Many results carry `how_to_read` notes (what a field means, what not to conclude from it). Follow
   them. Example: the last 7 days of a Content Trend's series are still being counted, so a dip
   there is not a decline.
@@ -130,14 +146,21 @@ false, sharpen the intent and retry. Then pass the same intent and the suggested
 - **End with one next step**, from the result's `next_actions` when present: deep-scan the top
   creators, track one, or set up a recurring research agent.
 
+## Limits
+
+- No video downloads (exports are in the Virlo app). No organic Facebook.
+- Virlo has no view of where one person has been. Never piece it together from captions or tags.
+- Plans, billing and cancelling: app.virlo.ai/billing (app) or dev.virlo.ai/dashboard/billing (API).
+
 ## Example prompts
 
 - "What's trending on TikTok in the fitness niche this week?"
+- "Show me faceless finance videos that blew up this month."
 - "Why did this video go viral? https://www.tiktok.com/@.../video/..."
 - "Look up @mrbeast on YouTube and show his outlier videos."
 - "Which sounds are breaking out right now that I should use?"
-- "Set up a weekly monitor for skincare content on TikTok and Instagram."
-- "Give me 10 hooks that are working for SaaS founders on short-form."
+- "Set up a weekly research agent for skincare content on TikTok and Instagram."
+- "Write 5 hooks for SaaS founders based on what's working."
 
 ## Troubleshooting
 
@@ -145,6 +168,7 @@ false, sharpen the intent and retry. Then pass the same intent and the suggested
 |---|---|
 | Virlo tools missing | The MCP server is not connected. See Setup. |
 | 401 / 403 | The Virlo sign-in expired or was revoked. Reconnect Virlo in **Cursor Settings → Plugins** and sign in again. |
-| Out of credits | Top up at dev.virlo.ai. Tell the user the balance before retrying. |
-| Search returns 0 videos | Usually an intent or keyword problem, not an outage. Re-run `suggest_keywords` with a sharper intent. |
+| 402 / out of credits | The reply carries a checkout link to hand the user. When they say they paid, repeat the call. |
+| `find_videos` comes back thin | Shorten `topics` to the user's own words, drop filters, or offer a research agent for fresh data. |
+| A research agent returns no videos | Usually an intent or keyword problem, not an outage. Sharpen the intent and keywords with `update_agent`. |
 | Result fields are null | The job is not finalized yet. Check again later. |
