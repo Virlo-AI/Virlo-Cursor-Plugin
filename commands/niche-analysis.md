@@ -7,11 +7,9 @@ description: Full niche analysis (research agent + creators + recurring monitor)
 
 Given a niche or topic:
 
-1. Draft a concrete one-sentence intent (goal + content type + exclusions). Call `suggest_keywords` with that intent; if `quality.passes` is false, sharpen the intent and retry. Never invent intent from a keyword list.
-2. Call `search_keywords` with the same intent and the suggested keywords (one-shot Content Research Agent). Do not pass `min_views` or `time_period`; filter at read time. It usually finishes collecting in about 8 minutes (9 in 10 within 20). If it is still running, tell the user and check again on their next message; never call it repeatedly in a row.
-3. Call `get_keyword_search_results` to review videos, creator outliers (prefer `order_by=weighted_score`), AI analysis, and trend themes.
-4. Call `lookup_creator` on the top 2-3 creator outliers for full profiles and video analytics.
-5. Offer a recurring research agent for ongoing tracking. Tell the user it costs $0.50 per run (weekly by default) and create it with `create_niche_monitor` (same intent + best keywords, cadence `weekly`) only after they say yes.
-6. Summarize, leading with the 3-5 findings that matter: most promising creators (handle, Virality Score, a link to their best video), content patterns, top trending keywords and hashtags, and whether a recurring agent is now in place.
-
-Check `get_credit_balance` before starting and tell the user the cost: $0.50 for the research agent and $0.50 per creator lookup.
+1. Call `find_videos` with the niche as `topics` in the user's words, main topic first ($0.05 a page). Put every filter the user gave (platform, dates, creator size) in this one call.
+2. Call `find_creators` on the same topics with `sort: "rising"` to find creators breaking out ($0.05 a page).
+3. Check `list_my_research` for an existing research agent on this niche. If one exists, read `get_agent_report` (free) for what works, hooks, trends and rising creators.
+4. Offer `lookup_creator` ($0.50 each, `include: "videos,outliers"`) on the top 2-3 creators. Run it only on a yes.
+5. If the library results are thin, or the user wants fresh data kept up to date, offer a research agent: call `create_research_agent` (one-shot, or `recurring: true` with `cadence: "weekly"`) without `user_approved`, explain the proposal and its cost ($0.50 a run, charged every run if recurring), and start it with `user_approved: true` only after a yes.
+6. Summarize, leading with the 3-5 findings that matter: most promising creators (handle, Virality Score, a link to their best video), content patterns, formats and hooks, and whether a research agent is now running.

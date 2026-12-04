@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Short-form video intelligence for Cursor: TikTok, YouTube Shorts, and Instagram Reels trends, creators, sounds, and hashtags",
-    "version": "0.4.3"
+    "version": "0.5.1"
   },
   "plugins": [
     {

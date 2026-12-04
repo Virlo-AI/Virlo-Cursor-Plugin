@@ -7,7 +7,10 @@ description: Discover what's trending right now across TikTok, YouTube Shorts, a
 
 Scout current trends across the requested platform (default: all platforms) using the Virlo MCP tools:
 
-1. Call `get_emerging_trends` for momentum-ranked early-stage Pop culture & News and `get_trends_digest` for today's Pop culture & News digest (what people are talking about: news and pop culture, by region). Call `get_content_trends` with `lifecycle` `new,rising` for Content Trends, the video formats creators are copying right now (filter by `platform` if one was given). Pop culture & News say what to talk about; Content Trends say what to make.
-2. Call `get_trending_videos` (filtered by platform if one was given) for the top viral videos from the last ~48 hours, paired with `get_breakout_sounds` for audio accelerating off a small base.
-3. Call `get_hashtag_performance` for the top 3-5 trending topics found above (per-hashtag detail; `search_hashtags` only returns the overall ranked list for a date range, not a specific topic).
-4. Present a trend report: what's emerging right now, today's top Pop culture & News, Content Trends worth copying, hottest videos (ranked by weighted virality, not raw views), and rising hashtags/breakout sounds to watch, plus actionable content ideas.
+1. Call `get_topic_trends` with `view: "emerging"` for momentum-ranked early-stage Topic Trends (what people are talking about). Each topic has a `category` (entertainment, memes, sports, fashion_beauty, gaming_tech, lifestyle, politics, news); pass `category` or `exclude_category` to narrow it, for example `exclude_category: ["politics","news"]` for pop culture without politics.
+2. Call `get_content_trends` for Content Trends, the video formats creators are copying right now (filter by `platform` if one was given). Topic Trends say what to talk about; Content Trends say what to make.
+3. Call `find_videos` with `sort: "rising"` and `posted_after` set to two days ago (and `platforms` if one was given) for the videos gaining views fastest now. Call `get_trending_sounds` with `view: "breakout"` for audio accelerating off a small base.
+4. Call `search_hashtags` for this week's top hashtags.
+5. Present a trend report: what's emerging, Content Trends worth copying, hottest videos (ranked by Virality Score, not raw views), and rising hashtags and breakout sounds to watch, plus actionable content ideas.
+
+Cost: about $0.85 in total ($0.25 each for topic trends, content trends and sounds; $0.05 each for videos and hashtags).
