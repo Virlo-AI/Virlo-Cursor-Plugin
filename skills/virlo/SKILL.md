@@ -63,7 +63,7 @@ at [virlo.ai](https://virlo.ai) during sign-in.
 | "Which hashtags are big?" / "How is #x doing?" | `search_hashtags` (list for a date window; with `hashtag`, one tag's numbers) |
 | "Give me hooks that work" | `search_hooks`: `view` search, trending, library or types |
 | "Write me hooks / a script" | Read first with `find_videos` (`for_writing: true`), then `show_hooks` or `show_script` with each one's source video |
-| Fresh data collected on a topic, or a niche kept up to date | `create_research_agent` (one-shot, or `recurring: true` + `cadence`). See below |
+| Fresh data collected on a topic, or a niche kept up to date | `create_research_agent` (one-shot, or `recurring: true`; cadence defaults to `"auto"`, Smart refresh: it collects when enough new on-topic videos are out, at most once every 2 days; set a fixed cadence only if the user asks for one). See below |
 | Results of a research agent | `get_agent_report` first, then `get_agent_data` for videos, creators, sounds, hashtags, hooks and more |
 | Change, pause or delete an agent | `update_agent`, `delete_agent` |
 | "Where's my old research?" / who do I track | `list_my_research` (`kind` agents, lookups or tracked) |

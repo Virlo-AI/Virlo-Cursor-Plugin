@@ -98,5 +98,5 @@ Say "skip it" when the evidence says so. A clear no is more useful than a weak y
 - Rank by Virality Score (weighted virality, `ln(views / followers) × ln(followers)`), never raw views.
 - Never compare raw views across platforms.
 - One-off viral videos are noise. Look for a pattern across 3+ outliers before you call a trend.
-- Recommend a recurring research agent (`create_research_agent`, `recurring: true`, weekly) only
-  when the user will act on it every week. Confirm the per-run cost first.
+- Recommend a recurring research agent (`create_research_agent`, `recurring: true`, Smart refresh
+  by default) only when the user will keep acting on it. Confirm the per-run cost first.
